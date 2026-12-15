@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Host 半端到端：APPDATA 指向临时沙箱，桩 webServer/connection 走真实路由，
+ * Host 半端到端：APPDATA 指向临时沙箱，桩 webServer 走真实路由，
  * 覆盖 书架读写 / 章节切分 / 编码探测 / 进度与批注回写 / 检索 / 路由防护。
  */
 
@@ -72,17 +72,29 @@ const fakeLlm = {
 const fakeDefaultModel = { currentSelection: () => ({ provider: 'deepseek', model: 'deepseek-chat' }) };
 
 let handler = null;
+const routes = [];
 const ctx = {
-  connection: { requestRejection: () => undefined },
   llm: fakeLlm,
   agentDefaultModel: fakeDefaultModel,
   effect(fn) { const d = fn(); return () => { if (typeof d === 'function') d(); }; },
   webServer: {
-    register(route) { handler = route.handler; return () => { handler = null; }; },
+    register(route) {
+      routes.push(route);
+      if (route.path === '/novel-shelf/api') handler = route.handler;
+      return () => { handler = null; };
+    },
   },
 };
 mod.apply(ctx);
 assert.equal(typeof handler, 'function', 'host must register a route');
+assert.deepEqual(
+  routes.map(({ kind, path, auth }) => ({ kind, path, auth })),
+  [
+    { kind: 'prefix', path: '/novel-shelf/assets', auth: 'required' },
+    { kind: 'prefix', path: '/novel-shelf/api', auth: 'required' },
+  ],
+  'DSH 0.3 must authenticate both inherited routes via WebServer; never fall back to anonymous',
+);
 
 /* 陪读依赖的两个服务必须显式 inject：不声明的话 cordis 未注入属性访问会抛，
  * optionalService 只能吞掉 → 模型永远读不到 → 陪读一次都触发不了。 */
@@ -221,9 +233,9 @@ for (const bad of ['constructor', '__proto__', 'toString', 'hasOwnProperty']) {
   assert.equal((await post(bad, {})).json.error.code, 'unknown-method', bad);
 }
 assert.equal((await post('library.get', {}, { 'sec-fetch-site': 'cross-site' })).status, 403);
-ctx.connection.requestRejection = () => 401;
-assert.equal((await post('library.get', {})).status, 403, '宿主信任栅栏必须先于方法白名单');
-ctx.connection.requestRejection = () => undefined;
+/* DSH 0.3 removed Connection.requestRejection(). Authentication is now the
+ * WebServer's auth: 'required' admission (asserted above); the handler keeps
+ * only its cross-site defense. */
 
 const bigReq = Readable.from([Buffer.alloc(1024 * 1024 + 16, 0x20)]);
 bigReq.method = 'POST';
@@ -923,4 +935,3 @@ failingLlm.stream = savedStream;
     globalThis.fetch = realFetch2;
   }
 }
-
