@@ -10,6 +10,12 @@
 
 ![DSH 整体界面，右侧栏打开「小说书架」](docs/screenshot-full.png)
 
+## v0.4.4 新增 / What's new in v0.4.4
+
+- **适配 DSH 0.3.0-rc.2**：DSH 0.3 移除了 `Connection.requestRejection()`，Web 路由改由 `WebServer` 的 `auth` 准入把关。插件现在为书架资源与 API 路由显式声明 `auth: 'required'`，未认证请求会在进入处理器前被 DSH 拒绝；不再注入或调用已废弃的 `connection` 服务。
+- `engines.dsh` 更新为 `^0.3.0-rc.2`（覆盖 0.3.x，不含 0.4），`dsh.compatibility` 列出实测通过的 `0.3.0-rc.2`。0.2.x 用户请继续使用 v0.4.3。
+- 已在 DSH 0.3.0-rc.2 中实测：插件正常加载，书架列表、正文读取都正常。
+
 ## v0.4.3 新增 / What's new in v0.4.3
 
 - **修正版本声明**：`engines.dsh` 原来写的是 `>=0.2.0-rc.2`，按 semver 规则这个范围**不包含** `0.2.1-rc.5` 这类预发布版本（预发布必须与基线同 major.minor.patch 才能匹配）。现在改成 `>=0.2.0-0 <0.3.0-0 || >=0.2.1-0 <0.3.0-0`，0.2.0 与 0.2.1 两个系列的预发布版本都被覆盖，同时明确排除尚未验证的 0.3.0。

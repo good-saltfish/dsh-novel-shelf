@@ -10,6 +10,12 @@
 
 ![The whole DSH window with the "小说书架 / Novel Shelf" tab open in the right sidebar](docs/screenshot-full.png)
 
+## What's new in v0.4.4
+
+- **Compatibility with DSH 0.3.0-rc.2**: DSH 0.3 removed `Connection.requestRejection()`; web routes are now gated by `WebServer`'s `auth` admission. The shelf assets and API routes now declare `auth: 'required'` explicitly, so DSH rejects unauthenticated requests before the handler; the plugin no longer injects or calls the retired `connection` service.
+- `engines.dsh` is now `^0.3.0-rc.2` (covers 0.3.x, excludes 0.4), and `dsh.compatibility` lists the tested `0.3.0-rc.2`. Users on 0.2.x should stay on v0.4.3.
+- Verified in DSH 0.3.0-rc.2: the plugin loads, and both the shelf list and reading book content work.
+
 ## What's new in v0.4.3
 
 - **Corrected version declaration**: `engines.dsh` used to be `>=0.2.0-rc.2`, which under semver **does not cover** prereleases such as `0.2.1-rc.5` (a prerelease only matches when its major.minor.patch equals the baseline). It is now `>=0.2.0-0 <0.3.0-0 || >=0.2.1-0 <0.3.0-0`, covering the prereleases of both the 0.2.0 and 0.2.1 lines while explicitly excluding the untested 0.3.0.
