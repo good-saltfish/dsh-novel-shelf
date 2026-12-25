@@ -10,6 +10,12 @@
 
 ![DSH 整体界面，右侧栏打开「小说书架」](docs/screenshot-full.png)
 
+## v0.4.4 新增 / What's new in v0.4.4
+
+- **适配 DSH 0.3.0**：`engines.dsh` 扩到 `>=0.2.0-0 <0.3.0-0 || >=0.2.1-0 <0.3.0-0 || >=0.3.0-0 <0.4.0-0`，0.3.0-rc.1 ~ 0.3.0-rc.4 与 0.3.0 正式版都能直接装；`dsh.compatibility.dshReleases` 补上 0.3.0-rc.4。
+- **跟随 WebServer 准入迁移**：DSH 从 0.2.2-rc.2 起移除了 `connection.requestRejection`，路由准入改由 `webServer.register` 的 `auth` 选项决定（缺省 `required`）。本版给两条路由显式写上 `auth: 'required'`，在 0.3.x 上不再依赖已失效的旧钩子，在 0.2.x 上行为不变（更严，不放宽）。
+- 新增 `dsh.manifestVersion: 1`，功能与上一版一致；`hosttest` / `smoke` 全绿，0.3.0-rc.4 实机装上可正常加载。
+
 ## v0.4.3 新增 / What's new in v0.4.3
 
 - **修正版本声明**：`engines.dsh` 原来写的是 `>=0.2.0-rc.2`，按 semver 规则这个范围**不包含** `0.2.1-rc.5` 这类预发布版本（预发布必须与基线同 major.minor.patch 才能匹配）。现在改成 `>=0.2.0-0 <0.3.0-0 || >=0.2.1-0 <0.3.0-0`，0.2.0 与 0.2.1 两个系列的预发布版本都被覆盖，同时明确排除尚未验证的 0.3.0。

@@ -10,6 +10,12 @@
 
 ![The whole DSH window with the "小说书架 / Novel Shelf" tab open in the right sidebar](docs/screenshot-full.png)
 
+## What's new in v0.4.4
+
+- **DSH 0.3.0 support**: `engines.dsh` is now `>=0.2.0-0 <0.3.0-0 || >=0.2.1-0 <0.3.0-0 || >=0.3.0-0 <0.4.0-0`, so 0.3.0-rc.1 through 0.3.0-rc.4 and the 0.3.0 release install directly; `dsh.compatibility.dshReleases` now lists 0.3.0-rc.4.
+- **Followed the WebServer admission migration**: since DSH 0.2.2-rc.2 `connection.requestRejection` is gone and route admission is decided by `webServer.register`'s `auth` option (default `required`). Both routes now declare `auth: 'required'` explicitly, so 0.3.x no longer relies on the removed hook and 0.2.x behaviour is unchanged (stricter, never looser).
+- Added `dsh.manifestVersion: 1`. Feature-identical to the previous release; `hosttest` / `smoke` pass and the plugin loads on a real 0.3.0-rc.4 install.
+
 ## What's new in v0.4.3
 
 - **Corrected version declaration**: `engines.dsh` used to be `>=0.2.0-rc.2`, which under semver **does not cover** prereleases such as `0.2.1-rc.5` (a prerelease only matches when its major.minor.patch equals the baseline). It is now `>=0.2.0-0 <0.3.0-0 || >=0.2.1-0 <0.3.0-0`, covering the prereleases of both the 0.2.0 and 0.2.1 lines while explicitly excluding the untested 0.3.0.
